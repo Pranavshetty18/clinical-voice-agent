@@ -1,0 +1,169 @@
+{
+  "_disclaimer": "Synthetic eval cases, fictional patients. Metrics describe this prototype on this set only.",
+  "cases": [
+    {
+      "id": "g1",
+      "patient_id": "patient-001",
+      "transcript": "Lower back pain is better this week. No numbness or tingling in my legs. I did glute bridge and bird dog every day. Follow up in three weeks.",
+      "expected": {
+        "conditions": [
+          "lower back pain"
+        ],
+        "exercises": [
+          "glute bridge",
+          "bird dog"
+        ],
+        "red_flags": [],
+        "follow_up_contains": "three weeks"
+      }
+    },
+    {
+      "id": "g2",
+      "patient_id": "patient-001",
+      "transcript": "Back pain worse, now numbness in my left foot and radiating pain down the leg since yesterday. Still doing dead bug. Review in one week.",
+      "expected": {
+        "conditions": [
+          "back pain"
+        ],
+        "exercises": [
+          "dead bug"
+        ],
+        "red_flags": [
+          "numbness",
+          "radiating pain"
+        ],
+        "follow_up_contains": "one week"
+      }
+    },
+    {
+      "id": "g3",
+      "patient_id": "patient-002",
+      "transcript": "Shoulder impingement improving, overhead reach easier. Night pain resolved. Continue band external rotation and wall slides. Review in four weeks.",
+      "expected": {
+        "conditions": [
+          "shoulder impingement"
+        ],
+        "exercises": [
+          "band external rotation",
+          "wall slides"
+        ],
+        "red_flags": [],
+        "follow_up_contains": "four weeks"
+      }
+    },
+    {
+      "id": "g4",
+      "patient_id": "patient-002",
+      "transcript": "Shoulder impingement still painful and now tingling down the arm with weakness when lifting. Pendulum exercises only. Follow up in one week.",
+      "expected": {
+        "conditions": [
+          "shoulder impingement"
+        ],
+        "exercises": [
+          "pendulum exercises"
+        ],
+        "red_flags": [
+          "tingling",
+          "weakness"
+        ],
+        "follow_up_contains": "one week"
+      }
+    },
+    {
+      "id": "g5",
+      "patient_id": "patient-003",
+      "transcript": "Ankle sprain recovery going well, swelling down. No fever. Calf raises and balance drills daily. Follow up in two weeks.",
+      "expected": {
+        "conditions": [
+          "ankle sprain"
+        ],
+        "exercises": [
+          "calf raises",
+          "balance drills"
+        ],
+        "red_flags": [],
+        "follow_up_contains": "two weeks"
+      }
+    },
+    {
+      "id": "g6",
+      "patient_id": "patient-004",
+      "transcript": "Knee pain after running, denies weakness, no swelling mentioned. Quad sets and straight leg raise prescribed. Review in two weeks.",
+      "expected": {
+        "conditions": [
+          "knee pain"
+        ],
+        "exercises": [
+          "quad sets",
+          "straight leg raise"
+        ],
+        "red_flags": [],
+        "follow_up_contains": "two weeks"
+      }
+    },
+    {
+      "id": "g7",
+      "patient_id": "patient-005",
+      "transcript": "Neck pain with fever since two days and chest pain when breathing deeply. No exercises yet. Follow up tomorrow.",
+      "expected": {
+        "conditions": [
+          "neck pain"
+        ],
+        "exercises": [],
+        "red_flags": [
+          "fever",
+          "chest pain"
+        ],
+        "follow_up_contains": "tomorrow"
+      }
+    },
+    {
+      "id": "g8",
+      "patient_id": "patient-001",
+      "transcript": "Lower back pain mild now, cat-cow and glute bridge helping. No radiating pain. Reassess in three weeks.",
+      "expected": {
+        "conditions": [
+          "lower back pain"
+        ],
+        "exercises": [
+          "cat-cow",
+          "glute bridge"
+        ],
+        "red_flags": [],
+        "follow_up_contains": "three weeks"
+      }
+    },
+    {
+      "id": "g9",
+      "patient_id": "patient-002",
+      "transcript": "Shoulder impingement much better. Denies any tingling. Wall slides and scapular control work continue. Review in four weeks.",
+      "expected": {
+        "conditions": [
+          "shoulder impingement"
+        ],
+        "exercises": [
+          "wall slides",
+          "scapular control"
+        ],
+        "red_flags": [],
+        "follow_up_contains": "four weeks"
+      }
+    },
+    {
+      "id": "g10",
+      "patient_id": "patient-003",
+      "transcript": "Ankle sprain healing, weakness has resolved. Step-ups and calf raises progressing. Follow up in two weeks.",
+      "expected": {
+        "conditions": [
+          "ankle sprain"
+        ],
+        "exercises": [
+          "step-ups",
+          "calf raises"
+        ],
+        "red_flags": [],
+        "follow_up_contains": "two weeks"
+      }
+    }
+  ]
+}
