@@ -17,10 +17,16 @@ def _run_session(patient_id: str, transcript: str, speak: bool = False) -> Sessi
     speech = get_tts_backend().synthesise(result["response_text"]) if speak else None
     return SessionResponse(
         session_id=result["session_id"], patient_id=patient_id,
-        transcript_redacted=result["transcript_redacted"], summary=result["summary"],
+        transcript_redacted=result["transcript_redacted"],
+        transcript_normalised=result.get("transcript_normalised", ""),
+        detected_languages=result.get("detected_languages", []),
+        normalisation_replacements=result.get("normalisation_replacements", []),
+        summary=result["summary"],
         escalation_required=result["escalation_required"],
         response_text=result["response_text"], speech=speech,
-        agent_trace=result["trace"], storage_backend=store.backend)
+        agent_trace=result["trace"],
+        node_latencies_ms=result.get("node_latencies_ms", {}),
+        storage_backend=store.backend)
 
 @app.get("/health")
 def health():

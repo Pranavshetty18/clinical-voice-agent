@@ -8,14 +8,18 @@ from __future__ import annotations
 import json
 from .schemas import PatientSummary
 
-PROMPT_VERSION = "clinical-summary-v1.0"
+PROMPT_VERSION = "clinical-summary-v1.1"
 
 SYSTEM_PROMPT = """You are a clinical documentation assistant for a physiotherapy clinic.
 Extract a structured patient summary from the visit transcript and retrieved notes.
 Rules:
 - Only extract facts stated in the text. Never invent conditions, exercises or dates.
-- A symptom that is negated ("no numbness", "denies tingling", "pain resolved")
-  is NOT a red flag. Only report red flags that are present.
+- The transcript is code-switch-normalised (romanised Kannada/Hindi mapped to
+  English), so negation may be postposed: "leg numbness not" means NO numbness.
+- A symptom that is negated ("no numbness", "numbness not", "denies tingling",
+  "pain resolved") is NOT a red flag. Only report red flags that are present.
+- A symptom belonging to a family member ("my father chest pain is present")
+  is not the patient's red flag.
 - Cite retrieved notes by note_id for every fact taken from them.
 - Output ONLY JSON matching the schema. No prose outside the JSON."""
 
@@ -26,6 +30,13 @@ FEW_SHOT_EXAMPLES = [
         "output": {"conditions": ["lower back pain"],
                    "exercises": ["glute bridge", "bird dog"],
                    "red_flags": [], "follow_up": "Follow up in three weeks"},
+    },
+    {
+        "input": "Back pain less has become. Leg numbness not, but tingling "
+                 "is present. Glute bridge daily. Follow up in one week.",
+        "output": {"conditions": ["back pain"],
+                   "exercises": ["glute bridge"],
+                   "red_flags": ["tingling"], "follow_up": "Follow up in one week"},
     },
     {
         "input": "Shoulder impingement, new tingling down the arm since yesterday. "

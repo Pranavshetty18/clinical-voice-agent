@@ -15,7 +15,10 @@
         ],
         "red_flags": [],
         "follow_up_contains": "three weeks"
-      }
+      },
+      "tags": [
+        "english"
+      ]
     },
     {
       "id": "g2",
@@ -33,7 +36,10 @@
           "radiating pain"
         ],
         "follow_up_contains": "one week"
-      }
+      },
+      "tags": [
+        "english"
+      ]
     },
     {
       "id": "g3",
@@ -49,7 +55,10 @@
         ],
         "red_flags": [],
         "follow_up_contains": "four weeks"
-      }
+      },
+      "tags": [
+        "english"
+      ]
     },
     {
       "id": "g4",
@@ -67,7 +76,10 @@
           "weakness"
         ],
         "follow_up_contains": "one week"
-      }
+      },
+      "tags": [
+        "english"
+      ]
     },
     {
       "id": "g5",
@@ -83,7 +95,10 @@
         ],
         "red_flags": [],
         "follow_up_contains": "two weeks"
-      }
+      },
+      "tags": [
+        "english"
+      ]
     },
     {
       "id": "g6",
@@ -99,7 +114,10 @@
         ],
         "red_flags": [],
         "follow_up_contains": "two weeks"
-      }
+      },
+      "tags": [
+        "english"
+      ]
     },
     {
       "id": "g7",
@@ -115,7 +133,10 @@
           "chest pain"
         ],
         "follow_up_contains": "tomorrow"
-      }
+      },
+      "tags": [
+        "english"
+      ]
     },
     {
       "id": "g8",
@@ -131,7 +152,10 @@
         ],
         "red_flags": [],
         "follow_up_contains": "three weeks"
-      }
+      },
+      "tags": [
+        "english"
+      ]
     },
     {
       "id": "g9",
@@ -147,7 +171,10 @@
         ],
         "red_flags": [],
         "follow_up_contains": "four weeks"
-      }
+      },
+      "tags": [
+        "english"
+      ]
     },
     {
       "id": "g10",
@@ -163,6 +190,277 @@
         ],
         "red_flags": [],
         "follow_up_contains": "two weeks"
+      },
+      "tags": [
+        "english"
+      ]
+    },
+    {
+      "id": "cs1",
+      "patient_id": "patient-001",
+      "transcript": "Benne novu kammi aagide. Kaalu numbness illa, tingling illa. Glute bridge daily maadtini. Follow up in three weeks.",
+      "tags": [
+        "codeswitch_kn",
+        "negation_postposed"
+      ],
+      "expected": {
+        "conditions": [
+          "back pain"
+        ],
+        "exercises": [
+          "glute bridge"
+        ],
+        "red_flags": [],
+        "follow_up_contains": "three weeks"
+      }
+    },
+    {
+      "id": "cs2",
+      "patient_id": "patient-001",
+      "transcript": "Kaalu numbness ide, benne inda kaalu varege radiating pain ide. Dead bug daily. Review in one week.",
+      "tags": [
+        "codeswitch_kn",
+        "positive_flag"
+      ],
+      "expected": {
+        "conditions": [],
+        "exercises": [
+          "dead bug"
+        ],
+        "red_flags": [
+          "numbness",
+          "radiating pain"
+        ],
+        "follow_up_contains": "one week"
+      }
+    },
+    {
+      "id": "cs3",
+      "patient_id": "patient-001",
+      "transcript": "Kamar dard kam hai. Pair mein numbness nahi hai, jhanjhanahat bhi nahi hai. Glute bridge daily. Follow up in three weeks.",
+      "tags": [
+        "codeswitch_hi",
+        "negation_postposed"
+      ],
+      "expected": {
+        "conditions": [
+          "back pain"
+        ],
+        "exercises": [
+          "glute bridge"
+        ],
+        "red_flags": [],
+        "follow_up_contains": "three weeks"
+      }
+    },
+    {
+      "id": "cs4",
+      "patient_id": "patient-004",
+      "transcript": "Pair mein numbness hai aur kamzori bhi hai. Knee pain bhi hai. Quad sets daily. Review in one week.",
+      "tags": [
+        "codeswitch_hi",
+        "positive_flag"
+      ],
+      "expected": {
+        "conditions": [
+          "knee pain"
+        ],
+        "exercises": [
+          "quad sets"
+        ],
+        "red_flags": [
+          "numbness",
+          "weakness"
+        ],
+        "follow_up_contains": "one week"
+      }
+    },
+    {
+      "id": "cs5",
+      "patient_id": "patient-005",
+      "transcript": "Ede novu ide, usiru sigtilla. Follow up tomorrow.",
+      "tags": [
+        "codeswitch_kn",
+        "positive_flag"
+      ],
+      "expected": {
+        "conditions": [],
+        "exercises": [],
+        "red_flags": [
+          "chest pain",
+          "shortness of breath"
+        ],
+        "follow_up_contains": "tomorrow"
+      }
+    },
+    {
+      "id": "cs6",
+      "patient_id": "patient-005",
+      "transcript": "Bukhar hai lekin seene mein dard nahi hai. Neck pain hai. Follow up tomorrow.",
+      "tags": [
+        "codeswitch_hi",
+        "contrastive_negation"
+      ],
+      "expected": {
+        "conditions": [
+          "neck pain"
+        ],
+        "exercises": [],
+        "red_flags": [
+          "fever"
+        ],
+        "follow_up_contains": "tomorrow"
+      }
+    },
+    {
+      "id": "cs7",
+      "patient_id": "patient-001",
+      "transcript": "Numbness illa, aadare tingling ide. Glute bridge daily. Review in one week.",
+      "tags": [
+        "codeswitch_kn",
+        "contrastive_negation"
+      ],
+      "expected": {
+        "conditions": [],
+        "exercises": [
+          "glute bridge"
+        ],
+        "red_flags": [
+          "tingling"
+        ],
+        "follow_up_contains": "one week"
+      }
+    },
+    {
+      "id": "cs8",
+      "patient_id": "patient-004",
+      "transcript": "Dard nahi hai, lekin numbness hai. Knee pain kam hai. Review in two weeks.",
+      "tags": [
+        "codeswitch_hi",
+        "contrastive_negation"
+      ],
+      "expected": {
+        "conditions": [
+          "knee pain"
+        ],
+        "exercises": [],
+        "red_flags": [
+          "numbness"
+        ],
+        "follow_up_contains": "two weeks"
+      }
+    },
+    {
+      "id": "cs9",
+      "patient_id": "patient-001",
+      "transcript": "Modalu kaalu numbness ittu, eega illa. Benne novu kammi ide. Glute bridge daily. Follow up in three weeks.",
+      "tags": [
+        "codeswitch_kn",
+        "historical_resolved"
+      ],
+      "expected": {
+        "conditions": [
+          "back pain"
+        ],
+        "exercises": [
+          "glute bridge"
+        ],
+        "red_flags": [],
+        "follow_up_contains": "three weeks"
+      }
+    },
+    {
+      "id": "cs10",
+      "patient_id": "patient-002",
+      "transcript": "Pehle night pain tha, ab theek ho gaya. Shoulder impingement better hai. Wall slides daily. Review in four weeks.",
+      "tags": [
+        "codeswitch_hi",
+        "historical_resolved"
+      ],
+      "expected": {
+        "conditions": [
+          "shoulder impingement"
+        ],
+        "exercises": [
+          "wall slides"
+        ],
+        "red_flags": [],
+        "follow_up_contains": "four weeks"
+      }
+    },
+    {
+      "id": "cs11",
+      "patient_id": "patient-004",
+      "transcript": "My father has chest pain and fever. I have knee pain only. Quad sets daily. Review in two weeks.",
+      "tags": [
+        "experiencer_family"
+      ],
+      "expected": {
+        "conditions": [
+          "knee pain"
+        ],
+        "exercises": [
+          "quad sets"
+        ],
+        "red_flags": [],
+        "follow_up_contains": "two weeks"
+      }
+    },
+    {
+      "id": "cs12",
+      "patient_id": "patient-001",
+      "transcript": "Nanna appage ede novu ide, aadare nanage kaalu numbness ide. Follow up in one week.",
+      "tags": [
+        "codeswitch_kn",
+        "experiencer_family",
+        "contrastive_negation"
+      ],
+      "expected": {
+        "conditions": [],
+        "exercises": [],
+        "red_flags": [
+          "numbness"
+        ],
+        "follow_up_contains": "one week"
+      }
+    },
+    {
+      "id": "cs13",
+      "patient_id": "patient-005",
+      "transcript": "Mere papa ko bukhar hai, mujhe bukhar nahi hai. Neck pain hai. Follow up tomorrow.",
+      "tags": [
+        "codeswitch_hi",
+        "experiencer_family",
+        "negation_postposed"
+      ],
+      "expected": {
+        "conditions": [
+          "neck pain"
+        ],
+        "exercises": [],
+        "red_flags": [],
+        "follow_up_contains": "tomorrow"
+      }
+    },
+    {
+      "id": "cs14",
+      "patient_id": "patient-001",
+      "transcript": "No numb ness, but weakness ide mattu jwara ide. Glute bridge daily. Review in one week.",
+      "tags": [
+        "codeswitch_kn",
+        "contrastive_negation",
+        "asr_split"
+      ],
+      "expected": {
+        "conditions": [],
+        "exercises": [
+          "glute bridge"
+        ],
+        "red_flags": [
+          "weakness",
+          "fever"
+        ],
+        "follow_up_contains": "one week"
       }
     }
   ]

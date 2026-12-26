@@ -1,16 +1,22 @@
 """LangGraph agent orchestration for a clinical voice session.
 
-Graph:  intake -> redact -> retrieve -> summarise -> safety_check
+Graph:  intake -> redact -> codeswitch_normalise -> retrieve -> summarise
+        -> safety_check
         safety_check --(red flags)--> escalate -> store -> respond
         safety_check --(clear)-----> store -> respond
 
-Each node is a small, testable function over a typed state dict. The trace of
-visited nodes is returned to the caller so orchestration is observable, which
-is what makes evals and debugging possible.
+Order matters: PII redaction runs on the raw transcript first; code-switch
+normalisation (romanised Kannada/Hindi -> canonical English, app/codeswitch.py)
+runs on the *redacted* text, so retrieval, summarisation and the safety check
+all see one language and never see PII. Each node is timed; the visited-node
+trace and per-node latencies are returned to the caller so orchestration is
+observable, which is what makes evals and debugging possible.
 """
 from __future__ import annotations
-from typing import List, Optional, TypedDict
+import time
+from typing import Dict, List, TypedDict
 from langgraph.graph import END, START, StateGraph
+from .codeswitch import normalise
 from .redaction import redact
 from .retrieval import NoteIndex
 from .schemas import PatientSummary
@@ -21,14 +27,28 @@ class AgentState(TypedDict, total=False):
     patient_id: str
     transcript: str
     transcript_redacted: str
+    transcript_normalised: str
+    detected_languages: List[str]
+    normalisation_replacements: list
     retrieved_notes: list
     summary: PatientSummary
     escalation_required: bool
     session_id: str
     response_text: str
     trace: List[str]
+    node_latencies_ms: Dict[str, float]
 
 def build_agent(index: NoteIndex, store: SessionStore):
+    def timed(name, fn):
+        def wrapper(state: AgentState) -> AgentState:
+            start = time.perf_counter()
+            update = fn(state)
+            elapsed_ms = round((time.perf_counter() - start) * 1000, 3)
+            update["node_latencies_ms"] = {
+                **state.get("node_latencies_ms", {}), name: elapsed_ms}
+            return update
+        return wrapper
+
     def intake(state: AgentState) -> AgentState:
         if not state.get("transcript", "").strip():
             raise ValueError("empty transcript")
@@ -39,13 +59,20 @@ def build_agent(index: NoteIndex, store: SessionStore):
         return {"transcript_redacted": redact(state["transcript"]),
                 "trace": state["trace"] + ["redact"]}
 
+    def codeswitch_normalise(state: AgentState) -> AgentState:
+        result = normalise(state["transcript_redacted"])
+        return {"transcript_normalised": result.normalised_text,
+                "detected_languages": result.detected_languages,
+                "normalisation_replacements": result.replacements,
+                "trace": state["trace"] + ["codeswitch_normalise"]}
+
     def retrieve(state: AgentState) -> AgentState:
-        notes = index.search(state["transcript_redacted"],
+        notes = index.search(state["transcript_normalised"],
                              patient_id=state["patient_id"], k=3)
         return {"retrieved_notes": notes, "trace": state["trace"] + ["retrieve"]}
 
     def summarise_node(state: AgentState) -> AgentState:
-        summary = summarise(state["transcript_redacted"], state["retrieved_notes"])
+        summary = summarise(state["transcript_normalised"], state["retrieved_notes"])
         return {"summary": summary, "trace": state["trace"] + ["summarise"]}
 
     def safety_check(state: AgentState) -> AgentState:
@@ -63,6 +90,8 @@ def build_agent(index: NoteIndex, store: SessionStore):
         session_id = store.save({
             "patient_id": state["patient_id"],
             "transcript_redacted": state["transcript_redacted"],
+            "transcript_normalised": state["transcript_normalised"],
+            "detected_languages": state["detected_languages"],
             "summary": state["summary"].model_dump(),
             "escalation_required": state["escalation_required"],
         })
@@ -83,13 +112,16 @@ def build_agent(index: NoteIndex, store: SessionStore):
         return "escalate" if state["escalation_required"] else "store"
 
     graph = StateGraph(AgentState)
-    for name, fn in [("intake", intake), ("redact", redact_node), ("retrieve", retrieve),
-                     ("summarise", summarise_node), ("safety_check", safety_check),
-                     ("escalate", escalate), ("store", store_node), ("respond", respond)]:
-        graph.add_node(name, fn)
+    for name, fn in [("intake", intake), ("redact", redact_node),
+                     ("codeswitch_normalise", codeswitch_normalise),
+                     ("retrieve", retrieve), ("summarise", summarise_node),
+                     ("safety_check", safety_check), ("escalate", escalate),
+                     ("store", store_node), ("respond", respond)]:
+        graph.add_node(name, timed(name, fn))
     graph.add_edge(START, "intake")
     graph.add_edge("intake", "redact")
-    graph.add_edge("redact", "retrieve")
+    graph.add_edge("redact", "codeswitch_normalise")
+    graph.add_edge("codeswitch_normalise", "retrieve")
     graph.add_edge("retrieve", "summarise")
     graph.add_edge("summarise", "safety_check")
     graph.add_conditional_edges("safety_check", route_after_safety,

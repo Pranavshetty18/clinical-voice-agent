@@ -11,8 +11,9 @@ def make_agent():
 def test_agent_clear_path_trace():
     r = make_agent().invoke({"patient_id": "patient-001", "trace": [],
         "transcript": "Lower back pain improving. No numbness. Glute bridge daily. Follow up in three weeks."})
-    assert r["trace"] == ["intake", "redact", "retrieve", "summarise",
-                          "safety_check", "store", "respond"]
+    assert r["trace"] == ["intake", "redact", "codeswitch_normalise",
+                          "retrieve", "summarise", "safety_check",
+                          "store", "respond"]
     assert r["escalation_required"] is False
 
 def test_agent_red_flag_escalation_branch():
