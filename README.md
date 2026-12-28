@@ -117,6 +117,39 @@ uvicorn app.main:app --reload
 No API keys, no servers, no audio hardware required: storage falls back to
 in-memory mongomock, STT accepts a transcript, TTS returns text.
 
+### Easiest demo (no server)
+
+`scripts/demo.py` runs three synthetic text sessions through the real agent
+in-process (same code path as the API, minus HTTP) and prints each structured
+summary and agent trace: Kannada code-switch with postposed negation
+("numbness illa" — no escalation), Hindi code-switch red flags ("pair mein
+numbness hai aur kamzori bhi hai" — escalation), and contrastive negation
+("numbness illa, aadare tingling ide" — only tingling escalates).
+
+```bash
+python -m scripts.demo        # or equivalently: python scripts/demo.py
+python -m scripts.demo --transcript "Kaalu numbness ide."   # your own text
+```
+
+Optional audio: transcription needs the faster-whisper backend. Without it
+the demo explains that and falls back to the text demo instead of crashing
+(or uses `--transcript-fallback`, mirroring the API).
+
+```bash
+pip install -r requirements-optional.txt
+STT_BACKEND=faster-whisper WHISPER_MODEL=tiny python -m scripts.demo --audio visit.wav
+python -m scripts.demo --audio visit.wav --transcript-fallback "Pair mein numbness nahi hai."
+```
+
+### API examples (curl)
+
+Start the server first (`uvicorn app.main:app --reload`, above), then:
+
+```bash
+curl localhost:8000/health
+# -> {"status":"ok","storage_backend":...,"stt_backend":"transcript",...}
+```
+
 ```bash
 curl -X POST localhost:8000/sessions/text -H 'content-type: application/json' -d '{
   "patient_id": "patient-001",
@@ -124,6 +157,45 @@ curl -X POST localhost:8000/sessions/text -H 'content-type: application/json' -d
   "speak_response": true}'
 # -> escalation_required: false, detected_languages: ["kn", "en"],
 #    transcript_normalised: "Back pain less is present, leg numbness not. ..."
+```
+
+Hindi red flags escalate; negated Hindi ("nahi hai") does not:
+
+```bash
+curl -X POST localhost:8000/sessions/text -H 'content-type: application/json' -d '{
+  "patient_id": "patient-001",
+  "transcript": "Pair mein numbness hai aur kamzori bhi hai. Kamar dard bhi hai."}'
+# -> escalation_required: true, summary.red_flags: ["numbness", "weakness"],
+#    agent_trace: [..., "safety_check", "escalate", "store", "respond"]
+
+curl -X POST localhost:8000/sessions/text -H 'content-type: application/json' -d '{
+  "patient_id": "patient-001",
+  "transcript": "Pair mein numbness nahi hai, tingling bhi nahi hai."}'
+# -> escalation_required: false, summary.negated_red_flags: ["numbness", "tingling"]
+```
+
+Audio upload without an STT backend, using the transcript fallback (the file
+bytes are unused in this mode; with `STT_BACKEND=faster-whisper` they are
+transcribed — see "Optional real speech" below). Without a fallback and
+without a backend this returns `501` with the reason:
+
+```bash
+curl -X POST localhost:8000/sessions/audio \
+  -F patient_id=patient-001 \
+  -F transcript_fallback="Pair mein numbness nahi hai." \
+  -F audio=@visit.wav
+```
+
+Fetch a stored session (use the `session_id` from a response above), list a
+patient's sessions, and text-to-speech (text fallback unless
+`TTS_BACKEND=gtts`):
+
+```bash
+curl localhost:8000/sessions/<session_id>
+curl localhost:8000/patients/patient-001/sessions
+curl -X POST localhost:8000/tts -H 'content-type: application/json' \
+  -d '{"text": "Your follow up is in three weeks."}'
+# -> {"backend": "text", "audio_base64": null, "text": "..."}
 ```
 
 With MongoDB and the API together:
@@ -144,7 +216,8 @@ curl -X POST localhost:8000/sessions/audio \
 ## Tests and evals
 
 ```bash
-python -m pytest -q          # 45 tests
+python -m scripts.demo       # in-process demo (see Quick start)
+python -m pytest -q          # 53 tests
 python -m scripts.evaluate   # AI evals on the synthetic golden set
 ```
 
@@ -258,6 +331,7 @@ app/        agent.py (LangGraph), codeswitch.py (kn/hi lexicon + ASR repairs),
             retrieval.py, summary.py, speech.py, storage.py, redaction.py,
             schemas.py
 data/       sample_notes.json (synthetic), golden_cases.json (evals)
-scripts/    evaluate.py (field metrics, taxonomy, latency, ASR-noise)
-tests/      agent, API, storage/speech, codeswitch tests (45)
+scripts/    demo.py (in-process demo), evaluate.py (field metrics, taxonomy,
+            latency, ASR-noise)
+tests/      agent, API, storage/speech, codeswitch, demo tests (53)
 ```
